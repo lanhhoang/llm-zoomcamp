@@ -1144,12 +1144,15 @@ dependencies = [
     { name = "minsearch" },
     { name = "numpy" },
     { name = "openai" },
+    { name = "pandas", version = "2.3.3", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.14'" },
+    { name = "pandas", version = "3.0.3", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.14'" },
     { name = "psycopg", extra = ["binary"] },
     { name = "python-dotenv" },
     { name = "requests" },
     { name = "sentence-transformers" },
     { name = "sqlitesearch" },
     { name = "toyaikit" },
+    { name = "tqdm" },
 ]
 
 [package.metadata]
@@ -1159,12 +1162,14 @@ requires-dist = [
     { name = "minsearch", specifier = ">=0.1.0" },
     { name = "numpy", specifier = "<2" },
     { name = "openai", specifier = ">=2.43.0" },
+    { name = "pandas", specifier = ">=2.3.3" },
     { name = "psycopg", extras = ["binary"], specifier = ">=3.3.4" },
     { name = "python-dotenv", specifier = ">=1.2.2" },
     { name = "requests", specifier = ">=2.34.2" },
     { name = "sentence-transformers", specifier = "==5.1.2" },
     { name = "sqlitesearch", specifier = ">=0.1.1" },
     { name = "toyaikit", specifier = ">=0.0.11" },
+    { name = "tqdm", specifier = ">=4.68.3" },
 ]
 
 [[package]]
