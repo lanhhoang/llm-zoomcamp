@@ -1,0 +1,10 @@
+# put your configuration values here
+
+[runtime]
+log_level="WARNING"  # the system log level of dlt
+# use the dlthub_telemetry setting to enable/disable anonymous usage data reporting, see https://dlthub.com/docs/reference/telemetry
+workspace_id = "8f121ecb-0d1d-499b-8442-78ca36cb6b79"
+organization_id = "7ebb0e7b-027b-431c-a1c9-ac8c082e8141"
+
+[workspace.settings]
+name = "dlt-workshop"
