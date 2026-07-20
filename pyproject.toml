@@ -25,3 +25,8 @@ dependencies = [
 required-environments = [
     "sys_platform == 'darwin' and platform_machine == 'x86_64'",
 ]
+
+[tool.uv.workspace]
+members = [
+    "05-monitoring/llm-zoomcamp-hw5",
+]
