@@ -23,13 +23,21 @@ DEFAULT_SOURCE_PATH = Path(
 
 
 def _iter_jsonl(path: Path) -> Iterator[dict[str, Any]]:
-    """Yield one decoded JSON object per non-empty line."""
+    """Yield one decoded JSON object per non-empty line with a stable ``_line_id``.
+
+    The synthetic ``_line_id`` is the 0-based sequential line number. We
+    need it because some event records (``mode``, ``permission-mode``)
+    carry no timestamp or per-row identifier, so the *only* way to make
+    them unique in DuckDB is to use the line position in the source file.
+    """
     with path.open("r", encoding="utf-8") as fh:
-        for line in fh:
+        for idx, line in enumerate(fh):
             line = line.strip()
             if not line:
                 continue
-            yield json.loads(line)
+            record = json.loads(line)
+            record["_line_id"] = idx
+            yield record
 
 
 def _records_of_type(records: Iterator[dict[str, Any]], record_type: str):
@@ -72,28 +80,35 @@ def claude_logs(file_path: Path):
     def system_messages():
         yield from _records_of_type(rows, "system")
 
-    @dlt.resource(name="mode_events")
+    @dlt.resource(
+        name="mode_events",
+        primary_key="_line_id",
+        write_disposition="merge",
+    )
     def mode_events():
-        for record in _records_of_type(rows, "mode"):
-            # Add a synthetic primary key so DuckDB has a stable identifier.
-            record["_event_id"] = (
-                f"{record.get('sessionId')}::{record.get('mode')}"
-            )
-            yield record
+        """All mode events; ``mode`` records share identical fields so the
+        only stable identifier is the line number."""
+        yield from _records_of_type(rows, "mode")
 
-    @dlt.resource(name="permission_mode_events")
+    @dlt.resource(
+        name="permission_mode_events",
+        primary_key="_line_id",
+        write_disposition="merge",
+    )
     def permission_mode_events():
-        for record in _records_of_type(rows, "permission-mode"):
-            record["_event_id"] = (
-                f"{record.get('sessionId')}::{record.get('permissionMode')}"
-            )
-            yield record
+        """All permission-mode events; keyed on ``_line_id`` because the
+        session x mode combo is not unique within a session."""
+        yield from _records_of_type(rows, "permission-mode")
 
-    @dlt.resource(name="last_prompts")
+    @dlt.resource(
+        name="last_prompts",
+        primary_key="leafUuid",
+        write_disposition="merge",
+    )
     def last_prompts():
-        for record in _records_of_type(rows, "last-prompt"):
-            record["_event_id"] = record.get("leafUuid") or record.get("sessionId")
-            yield record
+        """Last prompts; ``leafUuid`` is unique per turn so it makes a
+        natural PK. ``_line_id`` is kept on the row for traceability."""
+        yield from _records_of_type(rows, "last-prompt")
 
     @dlt.resource(name="file_history_snapshots", primary_key="messageId", write_disposition="merge")
     def file_history_snapshots():
