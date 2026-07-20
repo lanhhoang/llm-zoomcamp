@@ -16,4 +16,8 @@ dependencies = [
     "pathspec>=0.11.2",
     "pydbml>=1.2.0",
     "croniter>=6.0.0",
+    # Agent-traces pipeline (REST paginator) + marimo report deps
+    "httpx>=0.27",
+    "altair>=6.0",
+    "pandas>=2.0",
 ]
