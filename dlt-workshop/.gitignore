@@ -8,6 +8,8 @@ secrets.toml
 .dlt/state
 # ignore default data dir (local destination data)
 .dlt/data
+# ignore pipelines dir
+.dlt/pipelines
 # ignore duckdb
 *.duckdb
 *.wal
@@ -198,3 +200,6 @@ __marimo__/
 
 # macOS
 .DS_Store
+
+# Other
+session/
