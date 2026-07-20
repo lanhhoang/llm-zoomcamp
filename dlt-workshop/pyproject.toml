@@ -21,3 +21,8 @@ dependencies = [
     "altair>=6.0",
     "pandas>=2.0",
 ]
+
+[tool.uv.workspace]
+members = [
+    "homework",
+]
